@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Maven Assembly Descriptor - Distribution zip
+    Equivalent to the Ant "dist" target in build.xml.
+
+    Produces: target/l2j-server.zip  (same layout as the Ant build's build/l2j-server.zip)
+
+    Structure inside the zip:
+        /                        — root text/license files
+        /login/                  — login server distribution
+        /gameserver/             — game server distribution
+-->
+<assembly xmlns="http://maven.apache.org/ASSEMBLY/2.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/ASSEMBLY/2.2.0 https://maven.apache.org/xsd/assembly-2.2.0.xsd">
+
+    <id>dist</id>
+    <formats>
+        <format>zip</format>
+    </formats>
+    <includeBaseDirectory>false</includeBaseDirectory>
+
+    <!-- ================================================================ -->
+    <!-- Root level: shared text and license files                        -->
+    <!-- ================================================================ -->
+    <fileSets>
+        <fileSet>
+            <directory>${project.basedir}</directory>
+            <includes>
+                <include>changes.txt</include>
+                <include>LICENSE.txt</include>
+                <include>README.txt</include>
+            </includes>
+            <outputDirectory>/</outputDirectory>
+        </fileSet>
+        <fileSet>
+            <directory>${project.basedir}/lib</directory>
+            <includes>
+                <include>License*</include>
+            </includes>
+            <outputDirectory>/</outputDirectory>
+        </fileSet>
+
+        <!-- ============================================================ -->
+        <!-- Login server distribution                                    -->
+        <!-- ============================================================ -->
+
+        <!-- JAR -->
+        <fileSet>
+            <directory>${project.build.directory}</directory>
+            <includes>
+                <include>l2jserver.jar</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+        </fileSet>
+
+        <!-- Logging and runtime config files -->
+        <fileSet>
+            <directory>${project.basedir}/java</directory>
+            <includes>
+                <include>log.cfg</include>
+                <include>banned_ip.cfg</include>
+                <include>console.cfg</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+        </fileSet>
+
+        <!-- Server-specific properties -->
+        <fileSet>
+            <directory>${project.basedir}/java/config</directory>
+            <includes>
+                <include>loginserver.properties</include>
+                <include>telnet.properties</include>
+            </includes>
+            <outputDirectory>/login/config</outputDirectory>
+        </fileSet>
+
+        <!-- Shell scripts (Unix line endings) -->
+        <fileSet>
+            <directory>${project.basedir}/dist</directory>
+            <includes>
+                <include>startAccountManager.sh</include>
+                <include>startSQLAccountManager.sh</include>
+                <include>LoginServer_loop.sh</include>
+                <include>startLoginServer.sh</include>
+                <include>RegisterGameServer.sh</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+            <lineEnding>lf</lineEnding>
+            <fileMode>0755</fileMode>
+        </fileSet>
+
+        <!-- Batch scripts (Windows line endings) -->
+        <fileSet>
+            <directory>${project.basedir}/dist</directory>
+            <includes>
+                <include>startAccountManager.bat</include>
+                <include>startSQLAccountManager.bat</include>
+                <include>startLoginServer.bat</include>
+                <include>RegisterGameServer.bat</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+            <lineEnding>crlf</lineEnding>
+        </fileSet>
+
+        <!-- servername.xml goes directly under login/ (not in a data/ subdirectory) -->
+        <fileSet>
+            <directory>${project.basedir}/data</directory>
+            <includes>
+                <include>servername.xml</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+        </fileSet>
+
+        <!-- Login server runtime JARs (subset of lib/) -->
+        <fileSet>
+            <directory>${project.basedir}/lib</directory>
+            <includes>
+                <include>c3p0-0.9.0.jar</include>
+                <include>mysql-connector-java-3.1.10-bin.jar</include>
+                <include>sqljdbc.jar</include>
+                <include>javolution.jar</include>
+            </includes>
+            <outputDirectory>/login</outputDirectory>
+        </fileSet>
+
+        <!-- ============================================================ -->
+        <!-- Game server distribution                                     -->
+        <!-- ============================================================ -->
+
+        <!-- JAR -->
+        <fileSet>
+            <directory>${project.build.directory}</directory>
+            <includes>
+                <include>l2jserver.jar</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+        </fileSet>
+
+        <!-- Logging and runtime config files -->
+        <fileSet>
+            <directory>${project.basedir}/java</directory>
+            <includes>
+                <include>log.cfg</include>
+                <include>console.cfg</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+        </fileSet>
+
+        <!-- All config properties except loginserver.properties -->
+        <fileSet>
+            <directory>${project.basedir}/java/config</directory>
+            <includes>
+                <include>*.properties</include>
+            </includes>
+            <excludes>
+                <exclude>loginserver.properties</exclude>
+            </excludes>
+            <outputDirectory>/gameserver/config</outputDirectory>
+        </fileSet>
+
+        <!-- Generated version file (from version-template/ filtered by maven-resources-plugin) -->
+        <fileSet>
+            <directory>${project.build.directory}/version</directory>
+            <includes>
+                <include>l2j-version.properties</include>
+            </includes>
+            <outputDirectory>/gameserver/config</outputDirectory>
+        </fileSet>
+
+        <!-- Shell scripts (Unix line endings) -->
+        <fileSet>
+            <directory>${project.basedir}/dist</directory>
+            <includes>
+                <include>GameServer_loop.sh</include>
+                <include>startGameServer.sh</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+            <lineEnding>lf</lineEnding>
+            <fileMode>0755</fileMode>
+        </fileSet>
+
+        <!-- Batch scripts (Windows line endings) -->
+        <fileSet>
+            <directory>${project.basedir}/dist</directory>
+            <includes>
+                <include>startGameServer.bat</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+            <lineEnding>crlf</lineEnding>
+        </fileSet>
+
+        <!-- Hibernate configuration -->
+        <fileSet>
+            <directory>${project.basedir}/dist</directory>
+            <includes>
+                <include>hibernate.cfg.xml</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+        </fileSet>
+
+        <!-- Hibernate entity mappings -->
+        <fileSet>
+            <directory>${project.basedir}/dist/hibernate-mapping</directory>
+            <includes>
+                <include>*.xml</include>
+            </includes>
+            <outputDirectory>/gameserver/hibernate-mapping</outputDirectory>
+        </fileSet>
+
+        <!-- All lib/ JARs -->
+        <fileSet>
+            <directory>${project.basedir}/lib</directory>
+            <includes>
+                <include>*.jar</include>
+            </includes>
+            <outputDirectory>/gameserver</outputDirectory>
+        </fileSet>
+
+        <!-- Game data: flat CSV/TXT files -->
+        <fileSet>
+            <directory>${project.basedir}/data</directory>
+            <includes>
+                <include>*.csv</include>
+                <include>*.txt</include>
+            </includes>
+            <outputDirectory>/gameserver/data</outputDirectory>
+        </fileSet>
+
+        <!-- Game data: HTML templates -->
+        <fileSet>
+            <directory>${project.basedir}/data/html</directory>
+            <includes>
+                <include>**/*.htm</include>
+                <include>**/*.html</include>
+            </includes>
+            <outputDirectory>/gameserver/data/html</outputDirectory>
+        </fileSet>
+    </fileSets>
+</assembly>
